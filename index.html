@@ -346,6 +346,106 @@
   .dex-item.now i{color:var(--coral);}
   .foot{margin:7px 0 0;text-align:center;font-size:9.5px;letter-spacing:-.1px;color:var(--ink3);}
 
+  /* ---------- 🏆 실시간 순위표 ---------- */
+  .rankbox{
+    position:fixed;inset:0;z-index:95;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(24,36,58,.46);backdrop-filter:blur(6px);
+  }
+  .rankbox.on{display:flex;}
+  .rbox{
+    width:min(92vw,360px);max-height:88dvh;display:flex;flex-direction:column;
+    padding:14px 14px 12px;border-radius:26px;
+    background:var(--card-solid);border:1px solid rgba(255,255,255,.6);
+    box-shadow:0 26px 60px rgba(20,40,70,.34);
+    animation:bump .3s cubic-bezier(.3,1.5,.5,1);
+  }
+  .rhead{display:flex;align-items:center;gap:6px;margin-bottom:9px;flex:0 0 auto;}
+  .rhead h3{font-family:'Jua',sans-serif;font-size:16.5px;margin:0;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;}
+  .rhead .sp{flex:1 1 auto;}
+  .rhead .ricon{
+    width:28px;height:28px;flex:0 0 auto;border-radius:50%;padding:0;cursor:pointer;
+    border:1px solid var(--line);background:var(--card);color:var(--ink2);
+    font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;transition:transform .12s ease;
+  }
+  .rhead .ricon:active{transform:scale(.9);}
+  .rhead .ricon.busy{animation:rspin .8s linear infinite;}
+  @keyframes rspin{to{transform:rotate(360deg);}}
+
+  .rtabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;margin-bottom:8px;flex:0 0 auto;
+    border-radius:14px;background:rgba(120,160,220,.10);border:1px solid var(--line);
+  }
+  .rtab{
+    border:none;background:none;border-radius:11px;padding:6px 2px 7px;cursor:pointer;
+    font-family:'Jua','Pretendard',sans-serif;font-size:11.5px;letter-spacing:-.2px;color:var(--ink2);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    transition:background .18s ease,color .18s ease,transform .12s ease;
+  }
+  .rtab:active{transform:scale(.97);}
+  .rtab[aria-selected="true"]{
+    background:linear-gradient(180deg,#FFE9AE,#FFCB55);color:#5B3B00;
+    box-shadow:0 3px 8px rgba(190,140,20,.24), inset 0 1px 0 rgba(255,255,255,.6);
+  }
+  @media (prefers-color-scheme: dark){
+    .rtab[aria-selected="true"]{background:linear-gradient(180deg,#4A3A12,#3A2C0C);color:#FFDD8A;
+      box-shadow:inset 0 0 0 1px rgba(255,210,90,.3);}
+  }
+
+  .rlist{
+    flex:1 1 auto;min-height:120px;max-height:43dvh;overflow:auto;-webkit-overflow-scrolling:touch;
+    padding:2px;margin:0 -2px;
+  }
+  .rrow{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:12px;}
+  .rrow + .rrow{margin-top:2px;}
+  .rrow .rk{flex:0 0 24px;text-align:center;font-family:'Jua',sans-serif;font-size:13px;color:var(--ink3);font-variant-numeric:tabular-nums;}
+  .rrow .nm{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:700;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .rrow .nm i{font-style:normal;font-size:9px;font-weight:800;color:#fff;background:var(--coral);
+    border-radius:999px;padding:1px 5px;margin-left:5px;vertical-align:1px;}
+  .rrow .sc{flex:0 0 auto;font-family:'Jua',sans-serif;font-size:14px;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .rrow.p1{background:linear-gradient(90deg,rgba(255,205,60,.34),rgba(255,205,60,.08));}
+  .rrow.p2{background:linear-gradient(90deg,rgba(160,185,215,.30),rgba(160,185,215,.06));}
+  .rrow.p3{background:linear-gradient(90deg,rgba(226,150,92,.26),rgba(226,150,92,.06));}
+  .rrow.me{box-shadow:inset 0 0 0 1.5px rgba(255,92,116,.5);}
+  .rsep{margin:6px 0 3px;padding:0 8px;font-size:9px;font-weight:800;letter-spacing:.1em;color:var(--ink3);}
+
+  .rstate{padding:12px 8px 10px;text-align:center;}
+  .rstate .ic{font-size:22px;line-height:1;margin:0 0 6px;}
+  .rstate .t{font-family:'Jua',sans-serif;font-size:13.5px;margin:0 0 5px;color:var(--ink);letter-spacing:-.2px;}
+  .rstate .d{font-size:11px;line-height:1.55;color:var(--ink2);margin:0;}
+  .rstate .d b{color:var(--ink);font-family:'Pretendard',sans-serif;font-size:10.5px;word-break:break-all;}
+  .rstate .me{margin:9px auto 0;max-width:240px;padding:7px 9px;border-radius:12px;
+    background:rgba(120,160,220,.10);font-size:11px;color:var(--ink2);}
+  .rstate .me b{font-family:'Jua',sans-serif;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;}
+
+  .rme{flex:0 0 auto;border-top:1px solid var(--line);margin-top:8px;padding-top:9px;}
+  .rmebar{display:flex;align-items:baseline;gap:6px;margin-bottom:7px;}
+  .rmebar span{font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--ink3);}
+  .rmebar b{font-family:'Jua',sans-serif;font-size:16px;color:var(--coral);font-variant-numeric:tabular-nums;}
+  .rmebar em{margin-left:auto;font-style:normal;font-size:9.5px;font-weight:800;color:var(--ink3);letter-spacing:.02em;}
+  .rnick{display:flex;gap:5px;}
+  .rnick input{
+    flex:1 1 auto;min-width:0;border:1px solid var(--line);border-radius:12px;background:rgba(120,160,220,.08);
+    padding:8px 10px;font-family:'Pretendard',system-ui,sans-serif;font-size:12.5px;color:var(--ink);outline:none;
+  }
+  .rnick input:focus{border-color:rgba(255,150,60,.7);box-shadow:0 0 0 3px rgba(255,180,80,.18);}
+  .rnick input::placeholder{color:var(--ink3);}
+  .rbtn{
+    flex:0 0 auto;border:none;border-radius:12px;padding:8px 12px;cursor:pointer;
+    font-family:'Jua',sans-serif;font-size:13px;letter-spacing:-.2px;color:#fff;
+    background:linear-gradient(180deg,#FF7C6A,#FF4F63);
+    box-shadow:0 6px 14px rgba(255,80,100,.28), inset 0 1px 0 rgba(255,255,255,.36);
+    transition:transform .11s ease,opacity .16s ease;
+  }
+  .rbtn:active{transform:scale(.96);}
+  .rbtn[disabled]{opacity:.55;box-shadow:none;}
+  .rmsg{margin:7px 0 0;font-size:10.5px;line-height:1.45;color:var(--ink2);min-height:15px;}
+  .rmsg.ok{color:#0F8A72;font-weight:700;}
+  .rmsg.err{color:#D8485C;font-weight:700;}
+  @media (prefers-color-scheme: dark){
+    .rmsg.ok{color:#5BE3C2;} .rmsg.err{color:#FF9AA8;}
+  }
+
   /* ---------- game over ---------- */
   .overlay{
     position:fixed;inset:0;z-index:60;display:grid;place-items:center;
@@ -378,6 +478,36 @@
   .card .row > div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 4px 6px;}
   .card .row span{display:block;font-size:9.5px;color:var(--ink3);font-weight:800;letter-spacing:.04em;}
   .card .row b{font-family:'Jua',sans-serif;font-size:15px;color:var(--ink);}
+  /* 게임오버 — 🏆 순위표 등록 */
+  .goreg{
+    display:none;margin:0 0 12px;padding:8px 9px 9px;border-radius:14px;text-align:left;
+    background:rgba(255,214,102,.16);border:1px solid rgba(230,170,30,.28);
+  }
+  .goreg.on{display:block;}
+  .goreg-t{margin:0 0 6px;font-size:11px;font-weight:800;line-height:1.42;color:#8A5F00;letter-spacing:-.1px;}
+  .goreg-t.ok{color:#0F7A64;}
+  .goreg-t.err{color:#C93F52;}
+  .goreg-in{display:none;gap:5px;}
+  .goreg-in.on{display:flex;}
+  .goreg-in input{
+    flex:1 1 auto;min-width:0;border:1px solid rgba(200,150,20,.34);border-radius:11px;
+    background:rgba(255,255,255,.72);padding:7px 9px;font-family:'Pretendard',system-ui,sans-serif;
+    font-size:12.5px;color:var(--ink);outline:none;
+  }
+  .goreg-in input:focus{border-color:rgba(255,150,60,.75);box-shadow:0 0 0 3px rgba(255,180,80,.2);}
+  .goreg-in input::placeholder{color:var(--ink3);}
+  .goreg .rbtn{font-size:12.5px;padding:7px 10px;}
+  @media (prefers-color-scheme: dark){
+    .goreg{background:rgba(90,70,10,.3);border-color:rgba(255,210,90,.24);}
+    .goreg-t{color:#FFD98A;} .goreg-t.ok{color:#5BE3C2;} .goreg-t.err{color:#FF9AA8;}
+    .goreg-in input{background:rgba(16,26,44,.72);border-color:rgba(255,210,90,.24);}
+  }
+  .goacts{display:flex;gap:7px;}
+  .goacts .btn{flex:1 1 auto;width:auto;}
+  .goacts .btn.ghost{
+    flex:0 0 auto;padding:13px 12px;font-size:15px;
+    background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);
+  }
   .btn{
     width:100%;border:none;border-radius:16px;padding:13px 12px 13px;cursor:pointer;
     font-family:'Jua',sans-serif;font-size:17px;letter-spacing:-.2px;color:#fff;
@@ -396,10 +526,13 @@
     .brand h1{font-size:21px;}
   }
   @media (max-width:372px){
-    .brand h1{font-size:17px;}
-    .chip{min-width:43px;padding:3px 6px 4px;}
+    .hud{gap:6px;}
+    .hud-right{gap:4px;}
+    .brand{flex:0 1 auto;overflow:hidden;}
+    .brand h1{font-size:17px;overflow:hidden;text-overflow:ellipsis;}
+    .chip{min-width:0;padding:3px 5px 4px;}
     .chip b{font-size:14.5px;}
-    .iconbtn{width:29px;height:29px;font-size:13px;}
+    .iconbtn{width:28px;height:28px;font-size:13px;}
     .seg{padding:4px 6px 5px;font-size:11px;}
     .speed .lab{padding:0 1px 0 4px;}
     .mapbox .seg,.modebox .seg{font-size:11px;padding:4px 7px 5px;}
@@ -438,6 +571,7 @@
       <div class="hud-right">
         <div class="chip" id="scoreChip"><span>점수</span><b id="scoreVal">0</b></div>
         <div class="chip best" id="bestChip"><span>최고</span><b id="bestVal">0</b></div>
+        <button class="iconbtn" id="rankBtn" type="button" aria-label="실시간 순위표" title="실시간 순위표">🏆</button>
         <button class="iconbtn" id="shareBtn" type="button" aria-label="게임 링크 공유" title="게임 링크 공유">🔗</button>
         <button class="iconbtn" id="soundBtn" type="button" aria-label="소리 끄기" aria-pressed="true">🔊</button>
       </div>
@@ -503,7 +637,17 @@
       <div><span>최고 기록</span><b id="finalBest">0</b></div>
       <div><span>최고 단계</span><b id="finalLevel">빨강 방울</b></div>
     </div>
-    <button class="btn" id="retryBtn" type="button">다시 하기</button>
+    <div class="goreg" id="goReg" aria-live="polite">
+      <p class="goreg-t" id="goRegMsg">🏆 순위표</p>
+      <div class="goreg-in" id="goRegForm">
+        <input id="goNick" type="text" maxlength="16" placeholder="닉네임 (1~16자)" autocomplete="off" aria-label="순위표에 올릴 닉네임">
+        <button class="rbtn" id="goRegBtn" type="button">🏆 등록</button>
+      </div>
+    </div>
+    <div class="goacts">
+      <button class="btn" id="retryBtn" type="button">다시 하기</button>
+      <button class="btn ghost" id="goRankBtn" type="button" aria-label="실시간 순위표 보기">🏆 순위표</button>
+    </div>
   </div>
 </div>
 
@@ -524,6 +668,32 @@
     <p class="hint">아래 주소를 길게 눌러 복사한 뒤<br>카톡·문자에 붙여넣으면 돼요.</p>
     <p class="surl" id="shareUrl">https://jungsangjune0127.github.io/balloon-merge/</p>
     <button class="btn" id="shareClose" type="button">닫기</button>
+  </div>
+</div>
+
+<div class="rankbox" id="rankBox" role="dialog" aria-modal="true" aria-labelledby="rankTitle">
+  <div class="rbox">
+    <div class="rhead">
+      <h3 id="rankTitle">🏆 실시간 순위표</h3>
+      <span class="sp"></span>
+      <button class="ricon" id="rankRefresh" type="button" aria-label="순위표 새로고침" title="새로고침">↻</button>
+      <button class="ricon" id="rankClose" type="button" aria-label="순위표 닫기" title="닫기">✕</button>
+    </div>
+    <div class="rtabs" id="rankTabs" role="tablist" aria-label="순위표 게임 모드">
+      <button class="rtab" type="button" role="tab" data-board="standard_jar" aria-selected="true">스탠다드·유리통</button>
+      <button class="rtab" type="button" role="tab" data-board="standard_basket" aria-selected="false">스탠다드·미니바구니</button>
+      <button class="rtab" type="button" role="tab" data-board="item_jar" aria-selected="false">아이템·유리통</button>
+      <button class="rtab" type="button" role="tab" data-board="item_basket" aria-selected="false">아이템·미니바구니</button>
+    </div>
+    <div class="rlist" id="rankList" role="region" aria-live="polite" aria-label="순위 목록"></div>
+    <div class="rme">
+      <div class="rmebar"><span>내 최고</span><b id="rankMyBest">0</b><em id="rankMyRank"></em></div>
+      <div class="rnick">
+        <input id="rankNick" type="text" maxlength="16" placeholder="닉네임 (1~16자)" autocomplete="off" aria-label="순위표에 올릴 닉네임">
+        <button class="rbtn" id="rankSave" type="button">🏆 등록</button>
+      </div>
+      <p class="rmsg" id="rankMsg">실시간으로 바뀌어요 · 20초마다 새로고침</p>
+    </div>
   </div>
 </div>
 
@@ -3839,6 +4009,9 @@ function gameOver(){
   }
   $('newRec').classList.toggle('on', isNew);
 
+  /* 🏆 순위표 — 닉네임이 있으면 자동 등록, 없으면 입력칸 */
+  if(typeof RANK !== 'undefined' && RANK && RANK.onOver) RANK.onOver();
+
   /* 폭발 연출 (넘어져 떨어진 경우엔 그냥 떨어지는 모습을 보여준다) */
   if(!spill){
     for(var i=0;i<W.bodies.length;i++){
@@ -3918,6 +4091,7 @@ board.addEventListener('pointercancel', function(){
 board.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 
 document.addEventListener('keydown', function(e){
+  if(typeof RANK !== 'undefined' && RANK && RANK.isOpen && RANK.isOpen()) return;
   if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
     if(W.state !== 'play') return;
     var kr = W.pending ? pendingRadius(W.pending) : 20*L.k;
@@ -4328,6 +4502,406 @@ function shareGame(){
   if(box){ box.addEventListener('click', function(e){ if(e.target === box) box.classList.remove('on'); }); }
 })();
 
+/* =====================================================================
+   12.6 🏆 실시간 순위표 — Firebase Realtime Database (REST)
+   · /scores/{board}/{playerId} = { name, score, ts }
+   · 닉네임이 있으면 게임이 끝날 때 내 최고 점수를 자동으로 올린다
+   · 미니앱·오프라인처럼 바깥 네트워크가 막히면 로컬 최고점 폴백 안내
+   ===================================================================== */
+var RANK = (function(){
+  var DB = 'https://balloon-merge-rank-default-rtdb.firebaseio.com';
+  var SITE = 'https://jungsangjune0127.github.io/balloon-merge/';
+  var BOARDS = [
+    { id:'standard_jar',    mode:'standard', map:'jar' },
+    { id:'standard_basket', mode:'standard', map:'basket' },
+    { id:'item_jar',        mode:'item',     map:'jar' },
+    { id:'item_basket',     mode:'item',     map:'basket' }
+  ];
+  var HINT = '실시간으로 바뀌어요 · 20초마다 새로고침';
+  var box, tabsEl, listEl, bestEl, myRankEl, nickEl, msgEl, saveBtn, refreshBtn;
+  var board = BOARDS[0];
+  var rows = [], myRow = null, myRank = 0;
+  var opened = false, state = 'idle', seq = 0, pollT = null, pausedByUs = false;
+  var overEl, overMsgEl, overFormEl, overNickEl, overBtn, overBoard = null;
+
+  function lsGet(k){ try{ return localStorage.getItem(k) || ''; }catch(e){ return ''; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+
+  /* 이 사람을 가리키는 고유 ID — 한 번 만들면 이 기기에서 계속 같은 사람으로 기록된다 */
+  function pid(){
+    var v = lsGet('bm_pid');
+    if(!v || v.length < 6){
+      v = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+      lsSet('bm_pid', v);
+    }
+    return v;
+  }
+  function nick(){ return cleanNick(lsGet('bm_nick')); }
+  function cleanNick(v){
+    v = String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+    return v.slice(0, 16);
+  }
+  function setNick(v){
+    var n = cleanNick(v);
+    lsSet('bm_nick', n);
+    if(nickEl && document.activeElement !== nickEl) nickEl.value = n;
+    if(overNickEl && document.activeElement !== overNickEl) overNickEl.value = n;
+    return n;
+  }
+
+  function boardOf(mode, map){
+    var m = (mode === 'item') ? 'item' : 'standard';
+    var p = (map === 'basket') ? 'basket' : 'jar';
+    for(var i=0;i<BOARDS.length;i++){
+      if(BOARDS[i].mode === m && BOARDS[i].map === p) return BOARDS[i];
+    }
+    return BOARDS[0];
+  }
+  function boardById(id){
+    for(var i=0;i<BOARDS.length;i++){ if(BOARDS[i].id === id) return BOARDS[i]; }
+    return BOARDS[0];
+  }
+  function bestOf(b){ return readBest(b.mode, b.map); }
+  function fmt(n){
+    n = Math.round(Number(n) || 0);
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
+    });
+  }
+  function medal(i){ return i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : String(i + 1); }
+
+  /* ---------- 네트워크 ---------- */
+  function request(method, path, body){
+    var opt = { method: method, cache: 'no-store' };
+    if(body !== undefined){
+      opt.headers = { 'Content-Type': 'application/json' };
+      opt.body = JSON.stringify(body);
+    }
+    var ctl = null, tm = null;
+    if(window.AbortController){
+      ctl = new AbortController();
+      opt.signal = ctl.signal;
+      tm = setTimeout(function(){ try{ ctl.abort(); }catch(e){} }, 7000);
+    }
+    return fetch(DB + path, opt).then(function(r){
+      if(tm) clearTimeout(tm);
+      if(r.status === 401 || r.status === 403) throw { code: 'denied' };
+      if(!r.ok) throw { code: 'http', status: r.status };
+      return r.json();
+    }, function(){
+      if(tm) clearTimeout(tm);
+      throw { code: 'net' };
+    });
+  }
+
+  function parseList(data){
+    var list = [], k, e, sc;
+    if(!data || typeof data !== 'object') return list;
+    for(k in data){
+      if(!Object.prototype.hasOwnProperty.call(data, k)) continue;
+      e = data[k];
+      if(!e || typeof e !== 'object') continue;
+      sc = Number(e.score);
+      if(!isFinite(sc) || sc <= 0) continue;
+      list.push({ id: k, name: cleanNick(e.name) || '?', score: Math.round(sc), ts: Number(e.ts) || 0 });
+    }
+    list.sort(function(x, y){ return (y.score - x.score) || (x.ts - y.ts); });
+    return list;
+  }
+
+  function load(quiet){
+    if(!opened) return Promise.resolve();
+    var my = ++seq, b = board;
+    if(!quiet){ state = 'loading'; render(); }
+    if(bestEl) bestEl.textContent = fmt(bestOf(b));
+    return request('GET', '/scores/' + b.id + '.json').then(function(data){
+      if(my !== seq) return;
+      var list = parseList(data);
+      var me = pid();
+      rows = list.slice(0, 10);
+      myRank = 0; myRow = null;
+      for(var i=0;i<list.length;i++){
+        if(list[i].id === me){
+          myRank = i + 1;
+          if(i >= 10) myRow = list[i];
+          break;
+        }
+      }
+      state = 'ok';
+      render();
+    }, function(){
+      if(my !== seq) return;
+      state = 'off'; rows = []; myRow = null; myRank = 0;
+      render();
+    });
+  }
+
+  function put(b, name, score){
+    var nm = cleanNick(name), sc = Math.round(Number(score) || 0);
+    if(!nm) return Promise.reject({ code: 'nick' });
+    if(sc <= 0) return Promise.reject({ code: 'score' });
+    if(sc > 500000) return Promise.reject({ code: 'range' });
+    return request('PUT', '/scores/' + b.id + '/' + encodeURIComponent(pid()) + '.json',
+                   { name: nm, score: sc, ts: Date.now() });
+  }
+
+  function errText(e){
+    if(!e) return '등록하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
+    if(e.code === 'denied') return '등록이 거부됐어요 · 이미 더 높은 기록이 있거나 규칙에 막혔어요.';
+    if(e.code === 'nick') return '닉네임을 1~16자로 적어 주세요.';
+    if(e.code === 'score') return '0점은 순위표에 올릴 수 없어요.';
+    if(e.code === 'range') return '점수가 너무 커서 올릴 수 없어요.';
+    return '순위표에 연결하지 못했어요 · 잠시 뒤 다시 시도해 주세요.';
+  }
+
+  /* ---------- 그리기 ---------- */
+  function rowHtml(r, idx){
+    var me = (r.id === pid());
+    var cls = 'rrow' + (idx < 3 ? ' p' + (idx + 1) : '') + (me ? ' me' : '');
+    return '<div class="' + cls + '">'
+      + '<span class="rk">' + medal(idx) + '</span>'
+      + '<span class="nm">' + esc(r.name) + (me ? '<i>나</i>' : '') + '</span>'
+      + '<span class="sc">' + fmt(r.score) + '</span>'
+      + '</div>';
+  }
+
+  function render(){
+    if(!listEl) return;
+    var html = '';
+    if(state === 'loading'){
+      html = '<div class="rstate"><p class="ic">⏳</p><p class="t">순위표를 불러오는 중…</p>'
+           + '<p class="d">잠시만 기다려 주세요</p></div>';
+    } else if(state === 'off'){
+      html = '<div class="rstate"><p class="ic">📶</p>'
+           + '<p class="t">실시간 순위표에 연결할 수 없어요</p>'
+           + '<p class="d">지금은 바깥 네트워크가 막혀 있어요.<br>웹 링크에서 실시간 랭킹을 볼 수 있어요.<br><b>' + SITE + '</b></p></div>';
+    } else if(!rows.length){
+      html = '<div class="rstate"><p class="ic">🎈</p><p class="t">아직 기록이 없어요</p>'
+           + '<p class="d">첫 번째 기록의 주인이 되어 보세요!</p></div>';
+    } else {
+      for(var i=0;i<rows.length;i++) html += rowHtml(rows[i], i);
+      if(myRow) html += '<div class="rsep">내 기록</div>' + rowHtml(myRow, myRank - 1);
+    }
+    listEl.innerHTML = html;
+    if(bestEl) bestEl.textContent = fmt(bestOf(board));
+    if(myRankEl){
+      myRankEl.textContent = (state === 'ok')
+        ? (myRank ? '순위표 ' + myRank + '위' : '아직 순위 없음')
+        : (state === 'off' ? '연결 안 됨' : '');
+    }
+    syncTabs();
+    if(refreshBtn) refreshBtn.classList.toggle('busy', state === 'loading');
+  }
+
+  function syncTabs(){
+    if(!tabsEl) return;
+    var bs = tabsEl.querySelectorAll('.rtab');
+    for(var i=0;i<bs.length;i++){
+      bs[i].setAttribute('aria-selected', bs[i].getAttribute('data-board') === board.id ? 'true' : 'false');
+    }
+  }
+
+  function setMsg(text, cls, target){
+    var el = target || msgEl;
+    if(!el) return;
+    el.textContent = text || '';
+    el.classList.remove('ok', 'err');
+    if(cls) el.classList.add(cls);
+  }
+
+  /* ---------- 게임 일시정지(순위표를 보는 동안) ---------- */
+  function pauseGame(){
+    if(W.state === 'play' && !W.frozen){ W.frozen = true; pausedByUs = true; }
+  }
+  function resumeGame(){
+    if(pausedByUs){ W.frozen = false; pausedByUs = false; }
+  }
+
+  /* ---------- 열기 / 닫기 ---------- */
+  function openRank(){
+    if(!box) return;
+    board = boardOf(W.mode, W.map);
+    rows = []; myRow = null; myRank = 0; state = 'idle';
+    if(nickEl) nickEl.value = nick();
+    setMsg(HINT, '');
+    syncTabs();
+    box.classList.add('on');
+    opened = true;
+    pauseGame();
+    load();
+    if(pollT) clearInterval(pollT);
+    pollT = setInterval(function(){
+      if(opened && state === 'ok' && !document.hidden) load(true);
+    }, 20000);
+  }
+  function closeRank(){
+    if(!box) return;
+    box.classList.remove('on');
+    opened = false;
+    seq++;
+    if(pollT){ clearInterval(pollT); pollT = null; }
+    resumeGame();
+  }
+
+  function registerModal(){
+    var n = cleanNick(nickEl ? nickEl.value : '');
+    if(!n){
+      setMsg('닉네임을 1~16자로 적어 주세요.', 'err');
+      if(nickEl) nickEl.focus();
+      return;
+    }
+    setNick(n);
+    var b = board, sc = bestOf(b);
+    if(sc <= 0){
+      setMsg('이 보드에는 아직 기록이 없어요 · 한 판 놀고 오세요!', 'err');
+      return;
+    }
+    setMsg('등록하는 중…', '');
+    if(saveBtn) saveBtn.disabled = true;
+    put(b, n, sc).then(function(){
+      setMsg('🏆 순위표에 올렸어요!', 'ok');
+      return load(true);
+    }, function(err){
+      setMsg(errText(err), 'err');
+    }).then(function(){
+      if(saveBtn) saveBtn.disabled = false;
+    });
+  }
+
+  /* ---------- 게임 오버: 자동 등록 / 닉네임 입력 ---------- */
+  function setOverMsg(text, cls){
+    if(!overMsgEl) return;
+    overMsgEl.textContent = text || '';
+    overMsgEl.classList.remove('ok', 'err');
+    if(cls) overMsgEl.classList.add(cls);
+  }
+
+  function overRegister(name){
+    var b = overBoard || boardOf(W.mode, W.map);
+    var sc = W.best;
+    if(overBtn) overBtn.disabled = true;
+    setOverMsg('🏆 순위표에 등록하는 중…', '');
+    return put(b, name, sc).then(function(){
+      setOverMsg('🏆 순위표에 등록했어요', 'ok');
+      return request('GET', '/scores/' + b.id + '.json').then(function(data){
+        var list = parseList(data), me = pid(), r = 0;
+        for(var i=0;i<list.length;i++){ if(list[i].id === me){ r = i + 1; break; } }
+        if(r && r <= 10) setOverMsg('🏆 순위표 ' + r + '위에 올랐어요!', 'ok');
+        else if(r) setOverMsg('🏆 순위표 ' + r + '위 · 10위 안에 들면 목록에 보여요', 'ok');
+      }, function(){});
+    }, function(err){
+      setOverMsg(errText(err), 'err');
+    }).then(function(){
+      if(overBtn) overBtn.disabled = false;
+    });
+  }
+
+  function onOver(){
+    if(!overEl) return;
+    overBoard = boardOf(W.mode, W.map);
+    if(W.best <= 0){ overEl.classList.remove('on'); return; }
+    overEl.classList.add('on');
+    var nm = nick();
+    if(nm){
+      if(overFormEl) overFormEl.classList.remove('on');
+      if(overNickEl) overNickEl.value = nm;
+      overRegister(nm);
+    } else {
+      if(overFormEl) overFormEl.classList.add('on');
+      if(overNickEl){ overNickEl.value = ''; }
+      setOverMsg('🏆 닉네임을 적고 순위표에 올려 보세요', '');
+    }
+  }
+
+  function registerFromOver(){
+    var n = cleanNick(overNickEl ? overNickEl.value : '');
+    if(!n){
+      setOverMsg('닉네임을 1~16자로 적어 주세요.', 'err');
+      if(overNickEl) overNickEl.focus();
+      return;
+    }
+    setNick(n);
+    if(overFormEl) overFormEl.classList.remove('on');
+    overRegister(n);
+  }
+
+  /* ---------- 연결 ---------- */
+  function init(){
+    box = $('rankBox'); tabsEl = $('rankTabs'); listEl = $('rankList');
+    bestEl = $('rankMyBest'); myRankEl = $('rankMyRank'); nickEl = $('rankNick');
+    msgEl = $('rankMsg'); saveBtn = $('rankSave'); refreshBtn = $('rankRefresh');
+    overEl = $('goReg'); overMsgEl = $('goRegMsg'); overFormEl = $('goRegForm');
+    overNickEl = $('goNick'); overBtn = $('goRegBtn');
+    pid();
+
+    var rb = $('rankBtn');
+    if(rb) rb.addEventListener('click', function(){ Sound.ensure(); Sound.click(); openRank(); });
+    var grb = $('goRankBtn');
+    if(grb) grb.addEventListener('click', function(){ Sound.ensure(); Sound.click(); openRank(); });
+    var rc = $('rankClose');
+    if(rc) rc.addEventListener('click', function(){ Sound.click(); closeRank(); });
+    if(box) box.addEventListener('click', function(e){ if(e.target === box) closeRank(); });
+    if(refreshBtn) refreshBtn.addEventListener('click', function(){ Sound.click(); load(); });
+
+    if(tabsEl){
+      tabsEl.addEventListener('click', function(e){
+        var t = e.target;
+        while(t && t !== tabsEl && !(t.getAttribute && t.getAttribute('data-board'))) t = t.parentNode;
+        if(!t || t === tabsEl) return;
+        var b = boardById(t.getAttribute('data-board'));
+        if(b.id === board.id && state === 'ok') return;
+        board = b;
+        rows = []; myRow = null; myRank = 0; state = 'idle';
+        setMsg(HINT, '');
+        syncTabs();
+        if(nickEl) nickEl.value = nick();
+        Sound.click();
+        load();
+      });
+    }
+
+    if(saveBtn) saveBtn.addEventListener('click', function(){ Sound.click(); registerModal(); });
+    if(nickEl) nickEl.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); registerModal(); }
+    });
+    if(overBtn) overBtn.addEventListener('click', function(){ Sound.click(); registerFromOver(); });
+    if(overNickEl) overNickEl.addEventListener('keydown', function(e){
+      if(e.key === 'Enter'){ e.preventDefault(); registerFromOver(); }
+    });
+
+    document.addEventListener('keydown', function(e){
+      if(e.key === 'Escape' && opened) closeRank();
+    });
+  }
+
+  return {
+    init: init,
+    onOver: onOver,
+    open: openRank,
+    close: closeRank,
+    tab: function(id){
+      board = boardById(id);
+      rows = []; myRow = null; myRank = 0; state = 'idle';
+      syncTabs();
+      if(nickEl) nickEl.value = nick();
+      if(opened) load();
+      return board.id;
+    },
+    isOpen: function(){ return opened; },
+    board: function(){ return board.id; },
+    state: function(){ return state; },
+    rows: function(){ return rows.slice(); },
+    myRank: function(){ return myRank; },
+    pid: pid,
+    nick: nick,
+    load: load
+  };
+})();
+RANK.init();
+
 /* 다시 하기 */
 $('retryBtn').addEventListener('click', function(){
   Sound.ensure();
@@ -4474,6 +5048,15 @@ window.__bm = {
     return +m.toFixed(4);
   },
   overlayOn: function(){ return overlay.classList.contains('on'); },
+  addScore: function(n){ addScore(n); return { score: W.score, best: W.best, newRecord: W.newRecord }; },
+  forceOver: function(){ gameOver(); return W.state; },
+  /* ---- 🏆 순위표 테스트 훅 ---- */
+  rankOpen: function(){ RANK.open(); return RANK.board(); },
+  rankClose: function(){ RANK.close(); },
+  rankBoard: function(id){ if(id){ RANK.tab(id); } return RANK.board(); },
+  rankState: function(){
+    return { board: RANK.board(), state: RANK.state(), rows: RANK.rows(), myRank: RANK.myRank() };
+  },
   /* ---- 아이템 모드 테스트 훅 ---- */
   mode: function(){ return W.mode; },
   setMode: function(m, save){ applyMode(m, !!save); return W.mode; },
