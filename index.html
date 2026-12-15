@@ -414,6 +414,8 @@
   .rstate .t{font-family:'Jua',sans-serif;font-size:13.5px;margin:0 0 5px;color:var(--ink);letter-spacing:-.2px;}
   .rstate .d{font-size:11px;line-height:1.55;color:var(--ink2);margin:0;}
   .rstate .d b{color:var(--ink);font-family:'Pretendard',sans-serif;font-size:10.5px;word-break:break-all;}
+  .rstate .d .rlink{display:inline-block;margin-top:2px;color:var(--coral);font-weight:800;font-size:10.5px;
+    word-break:break-all;text-decoration:underline;text-underline-offset:2px;}
   .rstate .me{margin:9px auto 0;max-width:240px;padding:7px 9px;border-radius:12px;
     background:rgba(120,160,220,.10);font-size:11px;color:var(--ink2);}
   .rstate .me b{font-family:'Jua',sans-serif;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;}
@@ -4650,11 +4652,11 @@ var RANK = (function(){
 
   function errText(e){
     if(!e) return '등록하지 못했어요. 잠시 뒤 다시 시도해 주세요.';
-    if(e.code === 'denied') return '등록이 거부됐어요 · 이미 더 높은 기록이 있거나 규칙에 막혔어요.';
+    if(e.code === 'denied') return '이미 더 높은 기록이 순위표에 있어요.';
     if(e.code === 'nick') return '닉네임을 1~16자로 적어 주세요.';
     if(e.code === 'score') return '0점은 순위표에 올릴 수 없어요.';
     if(e.code === 'range') return '점수가 너무 커서 올릴 수 없어요.';
-    return '순위표에 연결하지 못했어요 · 잠시 뒤 다시 시도해 주세요.';
+    return '순위표에 연결할 수 없어요 · 웹 링크에서 순위표를 볼 수 있어요.';
   }
 
   /* ---------- 그리기 ---------- */
@@ -4677,7 +4679,8 @@ var RANK = (function(){
     } else if(state === 'off'){
       html = '<div class="rstate"><p class="ic">📶</p>'
            + '<p class="t">실시간 순위표에 연결할 수 없어요</p>'
-           + '<p class="d">지금은 바깥 네트워크가 막혀 있어요.<br>웹 링크에서 실시간 랭킹을 볼 수 있어요.<br><b>' + SITE + '</b></p></div>';
+           + '<p class="d">지금은 바깥 네트워크가 막혀 있어요.<br>웹 링크에서 실시간 랭킹을 볼 수 있어요.<br>'
+           + '<a class="rlink" href="' + SITE + '" target="_blank" rel="noopener">jungsangjune0127.github.io/balloon-merge</a></p></div>';
     } else if(!rows.length){
       html = '<div class="rstate"><p class="ic">🎈</p><p class="t">아직 기록이 없어요</p>'
            + '<p class="d">첫 번째 기록의 주인이 되어 보세요!</p></div>';
@@ -4793,7 +4796,9 @@ var RANK = (function(){
         else if(r) setOverMsg('🏆 순위표 ' + r + '위 · 10위 안에 들면 목록에 보여요', 'ok');
       }, function(){});
     }, function(err){
-      setOverMsg(errText(err), 'err');
+      /* 앱·오프라인이면 오류처럼 보이지 않게 조용히 웹 링크만 안내 */
+      if(!err || err.code === 'net' || err.code === 'http') setOverMsg('🏆 순위표는 웹 링크에서 볼 수 있어요', '');
+      else setOverMsg(errText(err), 'err');
     }).then(function(){
       if(overBtn) overBtn.disabled = false;
     });
