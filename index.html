@@ -3900,10 +3900,11 @@ board.addEventListener('pointerup', function(e){
       else { toast('없앨 풍선이나 돌을 눌러 주세요'); }
       e.preventDefault(); return;
     }
-    /* ⏱️ 시한폭탄을 콕 누르면 즉시 대폭발 */
+    /* ⏱️ 판에 내려앉은 시한폭탄을 콕 누르면 즉시 대폭발
+       (떨어지는 중에는 낙하 탭을 방해하지 않도록 반응하지 않는다) */
     if(quick){
       var tb = bodyAt(pp.x, pp.y, ['timebomb']);
-      if(tb){ detonateTimebomb(tb); e.preventDefault(); return; }
+      if(tb && tb.tb >= 0){ detonateTimebomb(tb); e.preventDefault(); return; }
     }
   }
   dropAt(W.aimX);
@@ -4488,7 +4489,7 @@ window.__bm = {
   armNeedle: function(on){ setNeedle(on !== false); return W.needleArmed; },
   tapAt: function(x, y){
     var tb = bodyAt(x, y, ['timebomb']);
-    if(tb){ detonateTimebomb(tb); return 'timebomb'; }
+    if(tb && tb.tb >= 0){ detonateTimebomb(tb); return 'timebomb'; }
     var b = bodyAt(x, y, null);
     if(b && W.needleArmed){ removeWithNeedle(b); return 'needle'; }
     return b ? kindOf(b) : null;
