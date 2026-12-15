@@ -4182,6 +4182,7 @@ if(rainbowBtn){
     Sound.ensure();
     if(W.state !== 'play') return;
     if(W.items.rainbow <= 0){ Sound.click(); toast('🌈 무지개가 없어요 · 400점마다 +1'); return; }
+    if(W.pending === 'rainbow'){ Sound.click(); toast('🌈 이미 무지개가 준비되어 있어요'); return; }
     if(W.needleArmed) setNeedle(false);
     W.items.rainbow -= 1;
     W.pending = 'rainbow';
