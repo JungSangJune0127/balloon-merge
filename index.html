@@ -1616,8 +1616,8 @@ function rollPending(){
   if(W.mode !== 'item') return roll();
   if(W.turn > 0 && W.turn % 6 === 0) return 'rock';
   var r = Math.random();
-  if(W.turn >= 2 && r < 0.13) return 'bomb';
-  if(W.turn >= 4 && r < 0.24) return 'timebomb';
+  if(W.turn >= 2 && r < 0.05) return 'bomb';        /* 5% */
+  if(W.turn >= 4 && r < 0.09) return 'timebomb';    /* 4% (누적 9%) */
   return roll();
 }
 
