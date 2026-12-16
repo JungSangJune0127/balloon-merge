@@ -1338,9 +1338,26 @@ function liteOf(c){
   return v;
 }
 
+var _toneCache = {};
+function tonesOf(lv){
+  var t = _toneCache[lv];
+  if(!t){
+    var P = LV[lv-1], c = P.c, dk = P.d;
+    t = _toneCache[lv] = {
+      hi:   mixHex(c, '#ffffff', 0.40),   /* 윗면에 번지는 은은한 빛 */
+      soft: mixHex(c, '#ffffff', 0.14),   /* 속이 비치는 듯한 밝은 살 */
+      mid:  mixHex(c, dk, 0.34),          /* 가장자리로 갈수록 깊어지는 색 */
+      deep: mixHex(c, dk, 0.62),          /* 바깥 림의 짙은 결 */
+      gel:  mixHex(c, '#ffffff', 0.62).slice(4, -1) /* 아랫면 투과광의 젤리빛 'r,g,b' */
+    };
+  }
+  return t;
+}
+
 function drawBalloon(g, lv, R, fs, d){
   var P = LV[lv-1];
-  var base = P.c, dark = P.d, lite = liteOf(base);
+  var base = P.c;
+  var T = tonesOf(lv);
   fs = fs || 1;
   var def = (d && (d.rm || Math.abs(d.sq) > 0.0012 || Math.abs(d.a1x || 0) + Math.abs(d.a1y || 0) > 0.0012 ||
                    Math.abs(d.a2) > 0.0012 || Math.abs(d.a3) > 0.0012 || Math.abs(d.a4 || 0) > 0.0012)) ? d : null;
@@ -1358,56 +1375,81 @@ function drawBalloon(g, lv, R, fs, d){
   drawExtras(g, lv, R);
   g.restore();
 
-  /* 몸통 */
+  /* 몸통 — 딱딱한 유리구슬이 아니라 말랑하고 속이 비치는 물풍선·젤리.
+     위쪽은 은은하게 밝고 가장자리로 갈수록 색이 깊어지며,
+     아랫면에는 속을 통과한 빛이 부드럽게 번진다. */
   g.save();
   bodyOutline(g, R, def);
-  var grd = g.createRadialGradient(-R*0.36, -R*0.42, R*0.05, 0, 0, R*1.03);
-  grd.addColorStop(0, lite);
-  grd.addColorStop(0.40, base);
-  grd.addColorStop(1, dark);
+  var grd = g.createRadialGradient(-R*0.28, -R*0.34, R*0.05, 0, 0, R*1.05);
+  grd.addColorStop(0,    T.hi);
+  grd.addColorStop(0.30, T.soft);
+  grd.addColorStop(0.62, base);
+  grd.addColorStop(0.86, T.mid);
+  grd.addColorStop(1,    T.deep);
   g.fillStyle = grd; g.fill();
 
-  /* 윤곽 안쪽만: 음영 · 아래쪽 빛 · 테두리 · 광택 */
+  /* 윤곽 안쪽만: 내부 젤리 셰이딩 · 투과광 · 얇은 테두리 · 이슬 광택 */
   bodyOutline(g, R, def);
   g.clip();
-  var sh = g.createRadialGradient(0, R*0.42, R*0.10, 0, R*0.10, R*1.14);
-  sh.addColorStop(0, 'rgba(0,0,0,0)');
-  sh.addColorStop(0.60, 'rgba(0,0,0,0.03)');
-  sh.addColorStop(1, 'rgba(0,0,0,0.25)');
-  g.fillStyle = sh; g.fillRect(-R*1.3, -R*1.3, R*2.6, R*2.6);
-  var bl = g.createRadialGradient(0, R*0.78, 0, 0, R*0.78, R*0.52);
-  bl.addColorStop(0, 'rgba(255,255,255,.17)');
-  bl.addColorStop(1, 'rgba(255,255,255,0)');
+
+  /* 1) 아랫면 투과광(bounce light) — 물을 통과해 아래쪽에 맺히는 부드러운 빛 */
+  var bl = g.createRadialGradient(0, R*0.60, 0, 0, R*0.54, R*0.72);
+  bl.addColorStop(0,    'rgba(255,255,255,0.34)');
+  bl.addColorStop(0.42, 'rgba(255,255,255,0.14)');
+  bl.addColorStop(1,    'rgba(255,255,255,0)');
   g.fillStyle = bl; g.fillRect(-R*1.3, -R*1.3, R*2.6, R*2.6);
+  /* 아랫배 안쪽의 은은한 젤리빛 반투광 */
+  var gg = g.createRadialGradient(0, R*0.46, 0, 0, R*0.46, R*0.58);
+  gg.addColorStop(0, 'rgba(' + T.gel + ',0.26)');
+  gg.addColorStop(0.60, 'rgba(' + T.gel + ',0.08)');
+  gg.addColorStop(1, 'rgba(' + T.gel + ',0)');
+  g.fillStyle = gg; g.fillRect(-R*1.3, -R*1.3, R*2.6, R*2.6);
 
-  /* 테두리 */
-  g.strokeStyle = 'rgba(0,0,0,.10)';
-  g.lineWidth = Math.max(1, R*0.028);
+  /* 2) 내부 산란광 — 안쪽이 은은하게 젖어 보이는 넓고 부드러운 빛 */
+  var sc = g.createRadialGradient(-R*0.16, -R*0.22, 0, -R*0.06, -R*0.04, R*0.88);
+  sc.addColorStop(0,    'rgba(255,255,255,0.22)');
+  sc.addColorStop(0.48, 'rgba(255,255,255,0.07)');
+  sc.addColorStop(1,    'rgba(255,255,255,0)');
+  g.fillStyle = sc; g.fillRect(-R*1.3, -R*1.3, R*2.6, R*2.6);
+
+  /* 3) 가장자리 두께감 — 테두리로 갈수록 아주 은은하게 짙어지는 라운드 셰이딩 */
+  var rim = g.createRadialGradient(0, R*0.04, R*0.60, 0, R*0.06, R*1.04);
+  rim.addColorStop(0,    'rgba(0,0,0,0)');
+  rim.addColorStop(0.70, 'rgba(0,0,0,0.045)');
+  rim.addColorStop(1,    'rgba(0,0,0,0.15)');
+  g.fillStyle = rim; g.fillRect(-R*1.3, -R*1.3, R*2.6, R*2.6);
+
+  /* 4) 얇고 은은한 테두리 — 무거운 외곽선 대신 물결의 얇은 막 */
+  g.strokeStyle = 'rgba(0,0,0,0.095)';
+  g.lineWidth = Math.max(1, R*0.020);
   bodyOutline(g, R - g.lineWidth*0.5, def); g.stroke();
-  g.strokeStyle = 'rgba(255,255,255,.34)';
-  g.lineWidth = Math.max(1, R*0.055);
-  g.beginPath(); g.arc(0,0,R - R*0.075, Math.PI*1.12, Math.PI*1.72); g.stroke();
 
-  /* 광택 */
+  /* 5) 작고 보드라운 이슬 광택 — 큰 흰 타원 대신 부드럽게 퍼지는 작은 윤기 */
   g.save();
   applyDef(g, def, 0.9, R);
-  g.translate(-R*0.33, -R*0.37); g.rotate(-0.42);
-  var hg = g.createRadialGradient(0,0,0, 0,0, Math.max(R*0.33, 2));
-  hg.addColorStop(0, 'rgba(255,255,255,.96)');
-  hg.addColorStop(0.45, 'rgba(255,255,255,.40)');
-  hg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.translate(-R*0.30, -R*0.34); g.rotate(-0.45);
+  var hr = Math.max(R*0.235, 1.5);
+  var hg = g.createRadialGradient(0, 0, 0, 0, 0, hr);
+  hg.addColorStop(0,    'rgba(255,255,255,0.80)');
+  hg.addColorStop(0.40, 'rgba(255,255,255,0.34)');
+  hg.addColorStop(0.75, 'rgba(255,255,255,0.08)');
+  hg.addColorStop(1,    'rgba(255,255,255,0)');
   g.fillStyle = hg;
-  g.beginPath(); g.ellipse(0,0,R*0.30, R*0.195, 0, 0, 6.283); g.fill();
+  g.beginPath(); g.ellipse(0, 0, R*0.225, R*0.140, 0, 0, 6.283); g.fill();
   g.restore();
-  g.fillStyle = 'rgba(255,255,255,.88)';
-  g.beginPath(); g.ellipse(R*0.33, -R*0.50, Math.max(0.8,R*0.052), Math.max(0.6,R*0.038), -0.5, 0, 6.283); g.fill();
 
-  /* 물풍선 속 물빛 — 아래 안쪽 테두리에 맺히는 굴절광 + 작은 반사점 */
-  g.strokeStyle = 'rgba(255,255,255,.20)';
-  g.lineWidth = Math.max(1, R*0.075);
-  g.beginPath(); g.arc(0, 0, R*0.80, Math.PI*0.18, Math.PI*0.62); g.stroke();
-  g.fillStyle = 'rgba(255,255,255,.52)';
-  g.beginPath(); g.ellipse(R*0.40, R*0.44, Math.max(0.7,R*0.045), Math.max(0.5,R*0.030), 0.6, 0, 6.283); g.fill();
+  /* 작은 이슬방울 하나 더 (오른쪽 위) */
+  g.save();
+  applyDef(g, def, 0.9, R);
+  var h2x = R*0.33, h2y = -R*0.46, h2r = Math.max(R*0.095, 0.9);
+  var h2 = g.createRadialGradient(h2x, h2y, 0, h2x, h2y, h2r);
+  h2.addColorStop(0,    'rgba(255,255,255,0.62)');
+  h2.addColorStop(0.50, 'rgba(255,255,255,0.20)');
+  h2.addColorStop(1,    'rgba(255,255,255,0)');
+  g.fillStyle = h2;
+  g.beginPath(); g.ellipse(h2x, h2y, Math.max(R*0.062, 0.75), Math.max(R*0.042, 0.55), -0.5, 0, 6.283); g.fill();
+  g.restore();
+
   g.restore();   /* 클립 해제 */
 
   /* 표정 */
@@ -1906,7 +1948,8 @@ function physics(dt, now){
    ===================================================================== */
 var RM_N = BODY_PTS.length;
 var SAG_MAX = 0.40;       /* 아래 빈 틈으로 처지는 최대 팽출량(반경 대비) */
-var RM_MAX = 1.44;        /* 처짐 포함 외곽선 반경 상한 */
+var RM_MAX = 1.44;        /* 처짐 포함 외곽선 반경 상한(점근선) */
+var RM_KNEE = 1.10;       /* 여기부터 상한을 부드럽게 포화시켜 평평한 잘림을 없앤다 */
 var RM_MIN = 0.80;        /* 눌림 포함 외곽선 반경 하한 */
 var DROOP_TOP = 0.10;     /* 처질 때 윗면이 함께 내려앉는 정도 */
 var CONTACT_MESH = 1.2;    /* 공끼리 살짝 맞물리는 정도(px·k) */
@@ -1918,6 +1961,16 @@ function sminRest(a, b, e){
   var h = (e - (hi - lo))/e;
   if(h <= 0) return lo;
   return lo - h*h*e*0.25;
+}
+
+/* 처짐 상한의 부드러운 포화(tanh) — RM_MAX에서 하드 클램프하면 처진 끝이
+   평평하게 잘리므로, RM_KNEE부터 점근적으로 둥글게 수렴시킨다. */
+function softCapRest(v){
+  if(v <= RM_KNEE) return v < RM_MIN ? RM_MIN : v;
+  var span = RM_MAX - RM_KNEE;
+  var x = (v - RM_KNEE)/span;
+  if(x > 3.5) x = 3.5;
+  return RM_KNEE + span*Math.tanh(x);
 }
 
 function updateRest(){
@@ -2083,6 +2136,9 @@ function updateRest(){
 
     var mesh = Math.min(CONTACT_MESH*k, b.r*0.05);   /* 작은 공은 덜 맞물리게 */
     var rm = b.rm || (b.rm = new Float32Array(RM_N));
+    var rmProt = b.rmProt || (b.rmProt = new Float32Array(RM_N));
+    var rmLim  = b.rmLim  || (b.rmLim  = new Float32Array(RM_N));
+    var rmTmp  = b.rmTmp  || (b.rmTmp  = new Float32Array(RM_N));
     var cr = Math.cos(b.rot), sr = Math.sin(b.rot);
     var caps = b.caps, capN = caps ? caps.length : 0;
     for(var p=0;p<RM_N;p++){
@@ -2122,6 +2178,8 @@ function updateRest(){
       var sag = sagW*down*Math.sqrt(down)*(1 - infl);  /* 아래로 갈수록 묵직하게 축 처짐 */
       var val = shape + sag;
       if(pinW > 0){ val = val*(1 - pinW) + mult*pinW; }
+      var prot = pinW;                                 /* 접촉면에 밀착된 정도 — 스무딩에서 보호 */
+      var lim = RM_MAX;
       /* 처짐이 이웃 풍선·벽·바닥을 뚫지 않도록 접촉 평면 상한으로 자른다.
          접촉면 쪽에서는 pin/mult가 먼저 닿게 하고, 그 밖의 열린 방향만 이 상한이 막는다. */
       for(j=0;j<capN;j++){
@@ -2132,20 +2190,46 @@ function updateRest(){
           var disc = ac*ac + cp.cr*cp.cr - (ax*ax + ay*ay);
           if(disc > 0){
             var limc = (-ac + Math.sqrt(disc))/b.r;
-            if(limc > 0 && val > limc){
+            if(limc > 0){
               var qx = ax + b.r*limc*wx, qy = ay + b.r*limc*wy;
-              if(qy >= -0.01 && cp.sx*qx >= -0.01) val = limc;
+              if(qy >= -0.01 && cp.sx*qx >= -0.01){
+                if(limc < lim) lim = limc;
+                if(val > limc){ val = limc; prot = 1; }
+              }
             }
           }
         } else {
           var dc = wx*cp.x + wy*cp.y;
           if(dc > 0.06){
             var limv = cp.k/dc;
-            if(val > limv){ val = limv; }
+            if(limv < lim) lim = limv;
+            if(val > limv){ val = limv; prot = 1; }
           }
         }
       }
-      rm[p] = val < RM_MIN ? RM_MIN : (val > RM_MAX ? RM_MAX : val);
+      val = softCapRest(val);
+      if(val < RM_MIN) val = RM_MIN;
+      rm[p] = val;
+      rmProt[p] = prot > 1 ? 1 : prot;
+      rmLim[p] = lim;
+    }
+    /* 3) 인접 각도 가벼운 스무딩 — 접촉점(pin)·평면에 닿은 점은 그대로 두고
+          열린 방향의 미세한 꺾임·울퉁불퉁함만 [1,2,1] 커널로 두 번 부드럽게 잇는다.
+          스무딩 뒤에도 실제 접촉 평면(rmLim)은 다시 넘지 않게 막는다. */
+    for(var pass=0; pass<2; pass++){
+      for(var p2=0; p2<RM_N; p2++){
+        var pr = rmProt[p2];
+        if(pr >= 0.999){ rmTmp[p2] = rm[p2]; continue; }
+        var rv0 = rm[p2];
+        var rvL = rm[p2 === 0 ? RM_N-1 : p2-1];
+        var rvR = rm[p2 === RM_N-1 ? 0 : p2+1];
+        var avg = rvL*0.25 + rv0*0.5 + rvR*0.25;
+        var nv = rv0 + (avg - rv0)*0.72*(1 - pr);
+        if(nv > rmLim[p2]) nv = rmLim[p2];
+        if(nv < RM_MIN) nv = RM_MIN;
+        rmTmp[p2] = nv;
+      }
+      for(var p3=0; p3<RM_N; p3++){ rm[p3] = rmTmp[p3]; }
     }
   }
 }
